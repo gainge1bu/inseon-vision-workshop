@@ -273,16 +273,25 @@ async function uploadPhoto(caseNo, teamNo, blob){
   if(error) throw error;
 }
 
+async function listFolder(dir){
+  const {data, error} = await sb.storage.from(CONFIG.BUCKET).list(dir, {limit: 1000});
+  if(error) throw error;
+  return (data || []).map(f => f.name);
+}
+// 보이는 사진 경로 전체 (c1 = 1번 토크시트 사진, x1 = 1번 토크시트에서 숨긴 사진 표시)
+async function visiblePaths(sess){
+  if(!sb) return [...demo.keys()].filter(p => p.startsWith(sess + "/") && !demoHidden.has(p));
+  const perCase = await Promise.all(CASES.map(async c => {
+    const [names, hidden] = await Promise.all([listFolder(sess + "/c" + c.no), listFolder(sess + "/x" + c.no)]);
+    const h = new Set(hidden);
+    return names.filter(n => !h.has(n)).map(n => sess + "/c" + c.no + "/" + n);
+  }));
+  return perCase.flat();
+}
+
 // 진행자용: 전체 사진 목록 → {토크시트번호: [사진...]}
 async function listSession(sess){
-  let paths;
-  if(!sb){
-    paths = [...demo.keys()].filter(p => p.startsWith(sess + "/") && !demoHidden.has(p));
-  } else {
-    const {data, error} = await sb.rpc("inseon_list_talksheets", {p_session: sess});
-    if(error) throw error;
-    paths = (data || []).map(r => r.path);
-  }
+  const paths = await visiblePaths(sess);
   const out = {};
   CASES.forEach(c => { out[c.no] = []; });
   paths.map(parsePath).filter(Boolean).forEach(it => {
@@ -296,24 +305,19 @@ async function listSession(sess){
 // 참가자용: 우리 조가 토크시트별로 몇 장 올렸는지만 → {토크시트번호: 개수}
 async function teamCounts(sess, team){
   const out = {};
-  if(!sb){
-    for(const p of demo.keys()){
-      const it = parsePath(p);
-      if(it && it.session === sess && it.team === team && !demoHidden.has(p)) out[it.caseNo] = (out[it.caseNo] || 0) + 1;
-    }
-    return out;
-  }
-  const {data, error} = await sb.rpc("inseon_talksheet_counts", {p_session: sess});
-  if(error) throw error;
-  (data || []).forEach(r => { if(r.team_no === team) out[r.case_no] = r.n; });
+  (await visiblePaths(sess)).map(parsePath).forEach(it => {
+    if(it && it.team === team) out[it.caseNo] = (out[it.caseNo] || 0) + 1;
+  });
   return out;
 }
 
+// 삭제 = 숨김 표시 파일을 남김 (원본 사진은 보존)
 async function deletePhoto(path){
   if(!sb){ demoHidden.add(path); return true; }
-  const {data, error} = await sb.rpc("inseon_hide_talksheet", {p_path: path});
-  if(error) throw error;
-  return data === true;
+  const mark = path.replace(/\/c(\d+)\//, "/x$1/");
+  const {error} = await sb.storage.from(CONFIG.BUCKET).upload(mark, new Blob(["hidden"], {type: "image/jpeg"}), {contentType: "image/jpeg", upsert: false});
+  if(error && !/exists|duplicate/i.test(error.message || "")) throw error;
+  return true;
 }
 
 function demoBanner(){
