@@ -73,6 +73,9 @@ body.upload{background:var(--g5);min-height:100dvh}
 .msg.err{background:#fff;color:var(--t1);border:1px solid var(--g4)}
 .msg.info{color:var(--t2);padding:0}
 
+.u-foot{text-align:center;padding:0 16px 36px}
+.u-foot a{display:inline-block;padding:12px 18px;color:var(--t2);font-size:15px;font-weight:600;text-decoration:none}
+
 /* ---------- 진행자 화면 ---------- */
 body.screen{background:var(--navy);color:#fff;height:100dvh;overflow:hidden}
 body.screen #app{display:flex;flex-direction:column;height:100dvh}
@@ -401,7 +404,8 @@ function renderUpload(){
         '<button class="submit" ' + (can ? "" : "disabled") + '>' + esc(label) + '</button>' +
         (U.msg ? '<div class="msg ' + U.msg.type + '">' + esc(U.msg.text) + '</div>' : "") +
       '</section>' +
-    '</main>';
+    '</main>' +
+    '<footer class="u-foot"><a href="?view=screen">진행자 화면 보기 →</a></footer>';
 }
 
 async function loadMine(){
