@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>인선건축사사무소 비전워크샵 · 토크시트</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+/* ================================================================
+   설정 — 여기만 바꾸면 됩니다
+   ================================================================ */
+const CONFIG = {
+  SUPABASE_URL: "https://dlngpmuysoyeomgryzfq.supabase.co",
+  SUPABASE_KEY: "sb_publishable_0kl6UoSQWtDAv-nOIozjsQ_eXDu1AJK",   // 공개용 키 (브라우저에 넣어도 안전)
+  BUCKET: "inseon-talksheets",
+
+  EVENT: {
+    id: "1230-inseon", org: "인선건축사사무소", name: "비전워크샵",
+    date: "2026-12-30", dateLabel: "2026년 12월 30일", teams: 6
+    // 조 이름을 쓰려면: , teamNames: ["이름1", "이름2", "이름3", "이름4", "이름5", "이름6"]
+  },
+  SHEETS: ["핵심가치 1", "비전", "사명"],
+  POLL_MS: 4000
+};
+</script>
+<style>
+@font-face{font-family:'GmarketSans';src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:'ONE-Mobile-Title';src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/ONE-Mobile-Title.woff') format('woff');font-weight:400;font-display:swap}
+:root{
+  --navy:#091B4C;--deep:#000F9F;--blue:#005CFF;--sky:#AFE3FF;--lime:#C5FF42;
+  --t1:#222222;--t2:#414B67;--g3:#A4B1D4;--g4:#E3E8F5;--g5:#F2F6FF;
+  --title:'GmarketSans','Pretendard',sans-serif;
+  --sub:'ONE-Mobile-Title','Pretendard',sans-serif;
+  --body:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:var(--body);color:var(--t1);word-break:keep-all}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:default}
+
+.demo{background:var(--sky);color:var(--deep);font-size:13px;font-weight:600;padding:8px 14px;text-align:center;line-height:1.4}
+
+/* ---------- 업로드(모바일) ---------- */
+body.upload{background:var(--g5);min-height:100dvh}
+.u-head{background:var(--deep);color:#fff;padding:30px 22px 26px}
+.u-head .eyebrow{font-size:14px;font-weight:600;color:#fff}
+.u-head h1{font-family:var(--title);font-weight:700;color:var(--lime);font-size:30px;letter-spacing:-0.025em;margin:8px 0 6px;line-height:1.15}
+.u-head .sub{font-size:15px;color:#fff}
+.u-body{max-width:540px;margin:0 auto;padding:18px 16px 28px}
+.step{background:#fff;border:1px solid var(--g4);border-radius:16px;padding:18px 16px;margin-bottom:12px}
+.step.dim{opacity:.45;pointer-events:none}
+.step h2{font-family:var(--sub);font-weight:400;color:var(--navy);font-size:18px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.step h2 .n{font-family:var(--title);color:var(--blue);font-size:17px}
+.chips{display:grid;gap:8px}
+.chip{min-height:58px;border-radius:12px;border:1.5px solid var(--g4);background:#fff;color:var(--navy);font-weight:700;font-size:17px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip .done{font-size:12px;font-weight:600;color:var(--blue)}
+.chip.on .done{color:#fff}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:170px;border:2px dashed var(--g3);border-radius:14px;color:var(--t2);font-size:16px;font-weight:600;cursor:pointer;text-align:center;padding:20px}
+.pick svg{width:44px;height:44px;color:var(--blue)}
+.pick small{font-weight:400;font-size:13px;color:var(--t2)}
+.preview{border-radius:12px;overflow:hidden;border:1px solid var(--g4);background:var(--g5);display:flex;justify-content:center}
+.preview img{display:block;max-width:100%;max-height:52vh}
+.repick{display:block;text-align:center;margin:10px 0 2px;color:var(--blue);font-weight:600;font-size:15px;cursor:pointer}
+.submit{width:100%;height:58px;margin-top:14px;border:0;border-radius:14px;background:var(--deep);color:#fff;font-size:17px;font-weight:700}
+.submit:disabled{background:var(--g3);color:#fff}
+.msg{margin-top:12px;font-size:15px;line-height:1.5;border-radius:12px;padding:12px 14px}
+.msg.ok{background:var(--g5);color:var(--deep);font-weight:700;border-left:4px solid var(--blue)}
+.msg.err{background:#fff;color:var(--t1);border:1px solid var(--g4)}
+.msg.info{color:var(--t2);padding:0}
+
+/* ---------- 진행자 화면 ---------- */
+body.screen{background:var(--navy);color:#fff;height:100dvh;overflow:hidden}
+body.screen #app{display:flex;flex-direction:column;height:100dvh}
+.s-head{display:flex;align-items:center;gap:16px;padding:14px 20px;flex:none}
+.s-title{display:flex;flex-direction:column;min-width:200px}
+.s-title b{font-family:var(--title);font-weight:700;color:var(--sky);font-size:20px;letter-spacing:-0.025em}
+.s-title span{font-size:13px;color:var(--g3);margin-top:3px}
+.s-title .err{color:var(--sky)}
+.s-err{font-size:12px;color:var(--sky);margin-top:3px;min-height:0}
+.tabs{display:flex;gap:8px;margin:0 auto}
+.tab{padding:10px 22px;border-radius:999px;background:transparent;border:1.5px solid var(--t2);color:#fff;font-family:var(--sub);font-size:18px;display:flex;align-items:center;gap:8px}
+.tab .cnt{font-family:var(--body);font-size:13px;font-weight:600;color:var(--g3)}
+.tab.on{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.tab.on .cnt{color:var(--navy)}
+.tools{display:flex;gap:8px;min-width:200px;justify-content:flex-end}
+.tool{height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--t2);background:transparent;color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+.tool:hover{border-color:var(--sky)}
+.s-main{flex:1;min-height:0;display:flex;gap:14px;padding:0 20px 20px}
+.wall{flex:1;min-height:0;min-width:0;display:grid;gap:14px}
+.qr-side{width:240px;flex:none;background:#fff;border-radius:14px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--navy);cursor:zoom-in;text-align:center}
+.qr-side h4{font-family:var(--title);font-weight:700;font-size:21px;letter-spacing:-0.025em;margin:0;color:var(--navy)}
+.qr-side .qs-box{width:100%}
+.qr-side .qs-box svg{width:100%;height:auto;display:block}
+.qr-side p{margin:0;font-size:14px;line-height:1.45;color:var(--t2)}
+body.screen.noqr .qr-side{display:none}
+@media (max-width:820px){.qr-side{display:none}}
+.card{position:relative;background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:zoom-in;min-height:0;min-width:0;transition:box-shadow .3s}
+.card .cap{flex:none;display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--deep);color:#fff}
+.card .cap b{font-family:var(--title);font-weight:700;font-size:19px;letter-spacing:-0.02em}
+.card .cap .meta{font-size:13px;font-weight:600;color:var(--sky)}
+.card .ph{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;padding:6px}
+.card .ph img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.card.empty{background:transparent;border:2px dashed var(--t2);cursor:default}
+.card.empty .cap{background:transparent}
+.card.empty .ph{background:transparent}
+.empty-msg{color:var(--g3);font-size:16px}
+.card.fresh{box-shadow:0 0 0 5px var(--sky)}
+
+/* 라이트박스 */
+.lb{position:fixed;inset:0;background:var(--navy);z-index:50;display:none}
+.lb.on{display:block}
+.lb-top{position:absolute;top:0;left:0;right:0;height:62px;display:flex;align-items:center;gap:10px;padding:0 16px;z-index:3;background:var(--navy);border-bottom:1px solid var(--t2)}
+.lb-label{font-family:var(--title);font-weight:700;font-size:21px;color:var(--sky);letter-spacing:-0.02em;white-space:nowrap}
+.lb-pos{font-size:14px;color:var(--g3);font-weight:600}
+.lb-vers{display:flex;gap:6px;margin-left:10px;overflow-x:auto}
+.ver{height:32px;padding:0 10px;border-radius:8px;border:1.5px solid var(--t2);background:transparent;color:var(--g3);font-size:13px;font-weight:600;white-space:nowrap}
+.ver.on{border-color:var(--sky);color:var(--sky)}
+.lb-sp{flex:1}
+.lb-stage{position:absolute;top:62px;left:0;right:0;bottom:0;overflow:hidden;touch-action:none;cursor:grab}
+.lb-stage.drag{cursor:grabbing}
+.lb-img{position:absolute;left:50%;top:50%;transform-origin:center center;user-select:none;-webkit-user-drag:none;max-width:none;background:#fff}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:56px;height:56px;border-radius:50%;border:1.5px solid var(--t2);background:var(--navy);color:#fff;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center}
+.lb-nav.prev{left:16px}.lb-nav.next{right:16px}
+.lb-nav:disabled{opacity:.25}
+.lb-hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:2;font-size:12px;color:var(--g3);background:var(--navy);padding:6px 12px;border-radius:8px;white-space:nowrap;pointer-events:none}
+
+/* QR */
+.qr{position:fixed;inset:0;background:var(--navy);display:none;align-items:center;justify-content:center;z-index:60}
+.qr.on{display:flex}
+.qr-card{background:#fff;border-radius:22px;padding:34px 44px 28px;text-align:center;color:var(--navy);max-width:92vw}
+.qr-card h3{font-family:var(--title);font-weight:700;font-size:30px;letter-spacing:-0.025em;margin:0 0 6px;color:var(--navy)}
+.qr-card p{margin:0 0 18px;color:var(--t2);font-size:16px}
+.qr-box svg{width:min(400px,60vh);height:min(400px,60vh);display:block;margin:0 auto}
+.qr-url{margin-top:14px;font-size:15px;color:var(--t2);word-break:break-all}
+.qr-card .tool{margin-top:18px;border-color:var(--g4);color:var(--navy)}
+
+/* 다운로드 */
+.dl-opt{display:block;width:100%;text-align:left;padding:14px 16px;border:1.5px solid var(--g4);border-radius:12px;background:#fff;color:var(--navy);font-weight:700;font-size:16px;margin-bottom:8px;font-family:var(--body)}
+.dl-opt small{display:block;font-weight:500;color:var(--t2);font-size:13px;margin-top:3px}
+.dl-opt:hover:not(:disabled){border-color:var(--blue)}
+.dl-opt:disabled{opacity:.5}
+
+/* 삭제 확인 */
+.pm{position:fixed;inset:0;background:rgba(9,27,76,.85);display:none;align-items:center;justify-content:center;z-index:70;padding:20px}
+.pm.on{display:flex}
+.pm-card{background:#fff;border-radius:18px;padding:28px 28px 22px;width:min(420px,100%);color:var(--t1)}
+.pm-card h3{font-family:var(--title);font-weight:700;font-size:24px;letter-spacing:-0.025em;margin:0 0 8px;color:var(--navy)}
+.pm-card p{margin:0 0 16px;color:var(--t2);font-size:16px;line-height:1.5}
+.pm-err{min-height:22px;margin-top:8px;font-size:14px;color:var(--t1);font-weight:600}
+.pm-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.pm-cancel{border-color:var(--g4);color:var(--navy)}
+.pm-ok{height:40px;padding:0 20px;border:0;border-radius:10px;background:var(--deep);color:#fff;font-size:15px;font-weight:700}
+.pm-ok:disabled{background:var(--g3)}
+
+@media (max-width:820px){
+  .s-head{flex-wrap:wrap}
+  .tabs{order:3;width:100%;margin:0}
+  .tab{flex:1;justify-content:center;padding:8px 6px;font-size:15px}
+  .tools,.s-title{min-width:0}
+  .tool{padding:0 10px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div class="lb" id="lb">
+  <div class="lb-top">
+    <span class="lb-label" id="lbLabel"></span>
+    <span class="lb-pos" id="lbPos"></span>
+    <div class="lb-vers" id="lbVers"></div>
+    <span class="lb-sp"></span>
+    <button class="tool" data-lb="rot">⟳ 회전</button>
+    <button class="tool" data-lb="fit">맞춤</button>
+    <button class="tool" data-lb="dl">저장</button>
+    <button class="tool" data-lb="del">삭제</button>
+    <button class="tool" data-lb="close">✕ 닫기</button>
+  </div>
+  <div class="lb-stage" id="lbStage"><img class="lb-img" id="lbImg" alt=""></div>
+  <button class="lb-nav prev" data-lb="prev" aria-label="이전 조">‹</button>
+  <button class="lb-nav next" data-lb="next" aria-label="다음 조">›</button>
+  <div class="lb-hint">휠·핀치 확대 · 드래그 이동 · 더블클릭 확대/맞춤 · ← → 조 이동 · R 회전 · Del 삭제 · Esc 닫기</div>
+</div>
+
+<div class="pm" id="dl">
+  <div class="pm-card">
+    <h3>사진 다운로드</h3>
+    <p>파일 이름 예: 1조 - 핵심가치 1 토크시트.jpg</p>
+    <button class="dl-opt" data-dl="one">전체 사진 받기 (ZIP)<small id="dlOneSub"></small></button>
+    <div class="pm-err" id="dlMsg"></div>
+    <div class="pm-btns"><button class="tool pm-cancel" data-dl="close">닫기</button></div>
+  </div>
+</div>
+
+<div class="pm" id="pm">
+  <div class="pm-card">
+    <h3>사진 삭제</h3>
+    <p id="pmDesc"></p>
+    <div class="pm-err" id="pmErr"></div>
+    <div class="pm-btns">
+      <button class="tool pm-cancel" data-pm="cancel">취소</button>
+      <button class="pm-ok" data-pm="ok">삭제</button>
+    </div>
+  </div>
+</div>
+
+<div class="qr" id="qr">
+  <div class="qr-card">
+    <h3>토크시트 업로드</h3>
+    <p>휴대폰 카메라로 QR을 스캔하세요</p>
+    <div class="qr-box" id="qrBox"></div>
+    <div class="qr-url" id="qrUrl"></div>
+    <button class="tool" data-act="qr-close">닫기</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- 기본 상태 ---------- */
+const params = new URLSearchParams(location.search);
+const EVENT = CONFIG.EVENT, sessionId = EVENT.id;
+const CASES = CONFIG.SHEETS.map((name, i) => ({no: i + 1, name}));
+const TEAMS = Array.from({length: EVENT.teams}, (_, i) => i + 1);
+const EVENT_NAME = EVENT.org + " " + EVENT.name;
+
+// 한국 시간 기준 날짜. 행사 날짜가 지나면 업로드만 닫히고, 결과 보기·다운로드는 계속 됨
+const todayKey = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const isClosed = () => todayKey() > EVENT.date;
+// 조 이름: teamNames가 있으면 그 이름, 없으면 "N조"
+const teamLabel = t => (EVENT.teamNames && EVENT.teamNames[t - 1]) || (t + "조");
+
+// 참가자: 기본 주소(QR) / 진행자: 주소 뒤에 ?view=screen
+const view = params.get("view") === "screen" ? "screen" : "upload";
+
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hhmm = ts => new Date(ts).toLocaleTimeString("ko-KR", {hour: "2-digit", minute: "2-digit"});
+const caseName = n => (CASES[n - 1] || {}).name || ("토크시트 " + n);
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+};
+
+/* ---------- 저장소 (Supabase / 미리보기) ---------- */
+const configured = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY && window.supabase);
+const sb = configured ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY, {auth: {persistSession: false}}) : null;
+const demo = new Map(), demoHidden = new Set();
+
+const publicUrl = path => sb ? sb.storage.from(CONFIG.BUCKET).getPublicUrl(path).data.publicUrl : demo.get(path);
+function randId(){
+  const a = new Uint8Array(10);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+  else for(let i = 0; i < a.length; i++) a[i] = Math.random() * 256 | 0;
+  return Array.from(a, b => (b % 36).toString(36)).join("");
+}
+function parsePath(path){
+  const m = /^([^/]+)\/c(\d+)\/t(\d+)_(\d+)(?:_[a-z0-9]+)?\.jpg$/.exec(path);
+  return m ? {session: m[1], caseNo: +m[2], team: +m[3], ts: +m[4], path, key: path} : null;
+}
+
+async function uploadPhoto(caseNo, teamNo, blob){
+  // 파일 이름에 무작위 문자열을 붙여 주소를 추측할 수 없게 함
+  const path = sessionId + "/c" + caseNo + "/t" + teamNo + "_" + Date.now() + "_" + randId() + ".jpg";
+  if(!sb){ demo.set(path, URL.createObjectURL(blob)); return; }
+  const {error} = await sb.storage.from(CONFIG.BUCKET).upload(path, blob, {contentType: "image/jpeg", cacheControl: "31536000", upsert: false});
+  if(error) throw error;
+}
+
+// 진행자용: 전체 사진 목록 → {토크시트번호: [사진...]}
+async function listSession(sess){
+  let paths;
+  if(!sb){
+    paths = [...demo.keys()].filter(p => p.startsWith(sess + "/") && !demoHidden.has(p));
+  } else {
+    const {data, error} = await sb.rpc("inseon_list_talksheets", {p_session: sess});
+    if(error) throw error;
+    paths = (data || []).map(r => r.path);
+  }
+  const out = {};
+  CASES.forEach(c => { out[c.no] = []; });
+  paths.map(parsePath).filter(Boolean).forEach(it => {
+    it.url = publicUrl(it.path);
+    (out[it.caseNo] = out[it.caseNo] || []).push(it);
+  });
+  Object.keys(out).forEach(k => out[k].sort((a, b) => a.team - b.team || a.ts - b.ts));
+  return out;
+}
+
+// 참가자용: 우리 조가 토크시트별로 몇 장 올렸는지만 → {토크시트번호: 개수}
+async function teamCounts(sess, team){
+  const out = {};
+  if(!sb){
+    for(const p of demo.keys()){
+      const it = parsePath(p);
+      if(it && it.session === sess && it.team === team && !demoHidden.has(p)) out[it.caseNo] = (out[it.caseNo] || 0) + 1;
+    }
+    return out;
+  }
+  const {data, error} = await sb.rpc("inseon_talksheet_counts", {p_session: sess});
+  if(error) throw error;
+  (data || []).forEach(r => { if(r.team_no === team) out[r.case_no] = r.n; });
+  return out;
+}
+
+async function deletePhoto(path){
+  if(!sb){ demoHidden.add(path); return true; }
+  const {data, error} = await sb.rpc("inseon_hide_talksheet", {p_path: path});
+  if(error) throw error;
+  return data === true;
+}
+
+function demoBanner(){
+  return configured ? "" : '<div class="demo">미리보기 모드 — 아직 저장소가 연결되지 않아 사진은 이 브라우저 탭에서만 보입니다. (index.html 맨 위 CONFIG에 Supabase 주소·키 입력)</div>';
+}
+
+function friendlyError(e){
+  const m = (e && (e.message || e.error)) || String(e);
+  if(isClosed() && /row-level security|policy|Unauthorized|403/i.test(m)) return "워크샵이 끝나 업로드가 마감되었어요.";
+  if(/row-level security|policy|Unauthorized|403/i.test(m)) return "저장소 권한 설정이 필요해요. (supabase-setup.sql 실행 여부 확인)";
+  if(/Bucket not found/i.test(m)) return "저장소 버킷이 없어요. (supabase-setup.sql 실행 여부 확인)";
+  if(/Failed to fetch|NetworkError|network/i.test(m)) return "인터넷 연결을 확인하고 다시 시도해주세요.";
+  if(/too large|exceeded|size/i.test(m)) return "사진 용량이 너무 커요. 다시 촬영해 주세요.";
+  return m;
+}
+
+/* ---------- 이미지 압축 ---------- */
+async function toJpeg(file){
+  let src, w, h;
+  try {
+    src = await createImageBitmap(file, {imageOrientation: "from-image"});
+    w = src.width; h = src.height;
+  } catch(e){
+    src = await new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = () => rej(new Error("사진을 읽을 수 없어요. 다른 사진으로 다시 시도해주세요."));
+      i.src = URL.createObjectURL(file);
+    });
+    w = src.naturalWidth; h = src.naturalHeight;
+  }
+  const MAX = 2400, k = Math.min(1, MAX / Math.max(w, h));
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(src, 0, 0, c.width, c.height);
+  return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("사진 변환에 실패했어요.")), "image/jpeg", 0.88));
+}
+
+/* ================================================================
+   업로드 화면
+   ================================================================ */
+const U = {team: null, caseNo: null, blob: null, preview: null, busy: false, preparing: false, msg: null, mine: {}};
+function initU(){
+  U.team = +(store.get("inseon-team") || 0) || null;
+  if(U.team && !TEAMS.includes(U.team)) U.team = null;
+  U.caseNo = null; U.blob = null; U.preview = null; U.busy = false; U.preparing = false; U.msg = null; U.mine = {};
+}
+initU();
+
+const camIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.8"/></svg>';
+
+function renderUpload(){
+  document.body.className = "upload";
+  const can = U.team && U.caseNo && U.blob && !U.busy && !isClosed();
+  const label = U.busy ? "업로드 중…" : (U.team && U.caseNo ? teamLabel(U.team) + " · " + caseName(U.caseNo) + " 올리기" : "조와 토크시트를 먼저 선택하세요");
+  const fileInput = '<input type="file" accept="image/*" hidden>';
+  app.innerHTML =
+    demoBanner() +
+    '<header class="u-head"><div class="eyebrow">' + esc(EVENT.org) + '</div><h1>' + esc(EVENT.name) + ' 토크시트</h1>' +
+      '<div class="sub">' + esc(EVENT.dateLabel) + '</div></header>' +
+    '<main class="u-body">' +
+      (isClosed() ? '<div class="step">워크샵이 끝나 업로드가 마감되었어요.</div>' : "") +
+      '<section class="step"><h2><span class="n">1</span>우리 조</h2>' +
+        '<div class="chips" style="grid-template-columns:repeat(' + Math.min(TEAMS.length, 3) + ',1fr)">' +
+        TEAMS.map(t => '<button class="chip ' + (U.team === t ? "on" : "") + '" data-team="' + t + '">' + esc(teamLabel(t)) + '</button>').join("") +
+      '</div></section>' +
+      '<section class="step ' + (U.team ? "" : "dim") + '"><h2><span class="n">2</span>토크시트 선택</h2>' +
+        '<div class="chips" style="grid-template-columns:repeat(' + Math.min(CASES.length, 3) + ',1fr)">' +
+        CASES.map(c => {
+          const cnt = U.mine[c.no] || 0;
+          return '<button class="chip ' + (U.caseNo === c.no ? "on" : "") + '" data-case="' + c.no + '">' + esc(c.name) +
+            (cnt ? '<span class="done">✓ 올림' + (cnt > 1 ? " " + cnt + "장" : "") + '</span>' : "") + '</button>';
+        }).join("") +
+      '</div></section>' +
+      '<section class="step ' + (U.team && U.caseNo ? "" : "dim") + '"><h2><span class="n">3</span>사진 올리기</h2>' +
+        (U.preview
+          ? '<div class="preview"><img src="' + U.preview + '" alt="미리보기"></div><label class="repick">다시 찍기 / 다른 사진 선택' + fileInput + '</label>'
+          : '<label class="pick">' + camIcon + (U.preparing ? "사진 준비 중…" : "토크시트 사진 찍기 / 선택") + '<small>시트 전체가 화면에 꽉 차게 찍어주세요</small>' + fileInput + '</label>') +
+        '<button class="submit" ' + (can ? "" : "disabled") + '>' + esc(label) + '</button>' +
+        (U.msg ? '<div class="msg ' + U.msg.type + '">' + esc(U.msg.text) + '</div>' : "") +
+      '</section>' +
+    '</main>';
+}
+
+async function loadMine(){
+  if(!U.team) return;
+  const team = U.team;
+  try {
+    const counts = await teamCounts(sessionId, team);
+    if(team !== U.team) return;
+    U.mine = counts;
+    if(view === "upload") renderUpload();
+  } catch(e){ /* 현황 조회 실패는 조용히 무시 */ }
+}
+
+async function onFile(file){
+  if(!file) return;
+  U.preparing = true; U.msg = null; renderUpload();
+  try {
+    const blob = await toJpeg(file);
+    if(U.preview) URL.revokeObjectURL(U.preview);
+    U.blob = blob; U.preview = URL.createObjectURL(blob);
+  } catch(e){
+    U.msg = {type: "err", text: friendlyError(e)};
+  }
+  U.preparing = false; renderUpload();
+}
+
+async function onSubmit(){
+  if(!(U.team && U.caseNo && U.blob) || U.busy) return;
+  U.busy = true; U.msg = null; renderUpload();
+  try {
+    await uploadPhoto(U.caseNo, U.team, U.blob);
+    U.msg = {type: "ok", text: teamLabel(U.team) + " · " + caseName(U.caseNo) + " 업로드 완료! 진행자 화면에 바로 보여요."};
+    if(configured && U.preview) URL.revokeObjectURL(U.preview); // 미리보기 모드에선 같은 주소를 화면에서 계속 씀
+    U.blob = null; U.preview = null;
+    U.mine[U.caseNo] = (U.mine[U.caseNo] || 0) + 1;
+  } catch(e){
+    U.msg = {type: "err", text: "업로드 실패: " + friendlyError(e)};
+  }
+  U.busy = false; renderUpload();
+  loadMine();
+}
+
+/* ================================================================
+   진행자 화면
+   ================================================================ */
+const S = {
+  caseNo: 1, data: {}, loaded: {}, shown: {}, first: true, err: null,
+  layout: store.get("inseon-layout") || "grid", rot: {},
+  qrSide: store.get("inseon-qrside") !== "off"
+};
+function renderScreen(){
+  document.body.className = "screen";
+  app.innerHTML =
+    demoBanner() +
+    '<header class="s-head">' +
+      '<div class="s-title"><b>' + esc(EVENT_NAME) + '</b>' +
+        '<span>' + esc(EVENT.dateLabel) + '</span><span class="s-err" id="sErr"></span></div>' +
+      '<nav class="tabs">' + CASES.map(c =>
+        '<button class="tab ' + (S.caseNo === c.no ? "on" : "") + '" data-tab="' + c.no + '">' + esc(c.name) + '<span class="cnt" id="cnt' + c.no + '">0/' + TEAMS.length + '</span></button>').join("") +
+      '</nav>' +
+      '<div class="tools">' +
+        '<button class="tool" data-act="layout" title="배치 바꾸기">' + (S.layout === "grid" ? "한 줄 배치" : "바둑판 배치") + '</button>' +
+        '<button class="tool" data-act="qrside">' + (S.qrSide ? "QR 패널 끄기" : "QR 패널 켜기") + '</button>' +
+        '<button class="tool" data-act="qr">QR 크게</button>' +
+        '<button class="tool" data-act="dl">다운로드</button>' +
+        '<button class="tool" data-act="fs">전체화면</button>' +
+      '</div>' +
+    '</header>' +
+    '<div class="s-main">' +
+      '<main class="wall" id="wall"></main>' +
+      '<aside class="qr-side" data-act="qr" title="QR 크게 보기">' +
+        '<h4>토크시트 업로드</h4>' +
+        '<div class="qs-box">' + qrSvg(uploadUrl()) + '</div>' +
+        '<p>휴대폰 카메라로 스캔<br>조 → 토크시트 → 사진</p>' +
+      '</aside>' +
+    '</div>';
+  document.body.classList.toggle("noqr", !S.qrSide);
+  buildWall();
+  updateTabs();
+}
+
+function buildWall(){
+  const wall = document.getElementById("wall");
+  if(!wall) return;
+  const n = TEAMS.length;
+  if(S.layout === "row"){
+    wall.style.gridTemplateColumns = "repeat(" + n + ",minmax(0,1fr))";
+    wall.style.gridTemplateRows = "minmax(0,1fr)";
+  } else {
+    const cols = n <= 3 ? n : Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols);
+    wall.style.gridTemplateColumns = "repeat(" + cols + ",minmax(0,1fr))";
+    wall.style.gridTemplateRows = "repeat(" + rows + ",minmax(0,1fr))";
+  }
+  wall.innerHTML = TEAMS.map(t =>
+    '<div class="card empty" data-card="' + t + '"><div class="cap"><b>' + esc(teamLabel(t)) + '</b><span class="meta"></span></div>' +
+    '<div class="ph"><div class="empty-msg">업로드 대기 중</div></div></div>').join("");
+  S.shown = {}; S.first = true;
+  updateWall();
+}
+
+function byTeam(items){
+  const g = {};
+  (items || []).forEach(it => { (g[it.team] = g[it.team] || []).push(it); });
+  return g;
+}
+
+function updateWall(){
+  const wall = document.getElementById("wall");
+  if(!wall) return;
+  const g = byTeam(S.data[S.caseNo]);
+  const ready = !!S.loaded[S.caseNo];
+  TEAMS.forEach(t => {
+    const card = wall.querySelector('[data-card="' + t + '"]');
+    if(!card) return;
+    const vers = g[t] || [];
+    const latest = vers[vers.length - 1];
+    const key = latest ? latest.key : null;
+    if(S.shown[t] !== key){
+      if(latest){
+        card.classList.remove("empty");
+        card.querySelector(".ph").innerHTML = '<img src="' + esc(latest.url) + '" alt="' + esc(teamLabel(t)) + ' 토크시트">';
+        if(!S.first){
+          card.classList.add("fresh");
+          setTimeout(() => card.classList.remove("fresh"), 2500);
+        }
+      } else {
+        card.classList.add("empty");
+        card.querySelector(".ph").innerHTML = '<div class="empty-msg">업로드 대기 중</div>';
+      }
+      S.shown[t] = key;
+    }
+    card.querySelector(".meta").textContent = latest ? (hhmm(latest.ts) + (vers.length > 1 ? " · " + vers.length + "장" : "")) : "";
+  });
+  if(ready) S.first = false;
+}
+
+function updateTabs(){
+  CASES.forEach(c => {
+    const el = document.getElementById("cnt" + c.no);
+    if(!el) return;
+    const teamsWith = Object.keys(byTeam(S.data[c.no])).length;
+    el.textContent = teamsWith + "/" + TEAMS.length;
+  });
+  const er = document.getElementById("sErr");
+  if(er) er.textContent = S.err ? "연결 확인 중…" : "";
+}
+
+let polling = false;
+async function poll(){
+  if(view !== "screen" || polling || !document.getElementById("wall")) return;
+  polling = true;
+  try {
+    const d = await listSession(sessionId);
+    polling = false;
+    S.data = d;
+    CASES.forEach(c => { S.loaded[c.no] = true; });
+    S.err = null;
+  } catch(e){
+    polling = false;
+    S.err = friendlyError(e);
+  }
+  updateWall(); updateTabs();
+  if(LB.open) refreshLb();
+}
+setInterval(() => { if(view === "screen" && !document.hidden) poll(); }, CONFIG.POLL_MS);
+document.addEventListener("visibilitychange", () => { if(!document.hidden) poll(); });
+
+function setCase(n){
+  if(n === S.caseNo || !CASES[n - 1]) return;
+  S.caseNo = n;
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", +b.dataset.tab === n));
+  buildWall();
+}
+
+/* ---------- QR (참가자 업로드 화면 주소) ---------- */
+function uploadUrl(){
+  return location.origin + location.pathname;
+}
+function qrSvg(url){
+  try {
+    const q = qrcode(0, "M"); q.addData(url); q.make();
+    return q.createSvgTag({cellSize: 10, margin: 2, scalable: true});
+  } catch(e){ return ""; }
+}
+function openQr(){
+  const url = uploadUrl();
+  document.getElementById("qrBox").innerHTML = qrSvg(url);
+  document.getElementById("qrUrl").textContent = url;
+  document.getElementById("qr").classList.add("on");
+}
+function closeQr(){ document.getElementById("qr").classList.remove("on"); }
+
+/* ================================================================
+   라이트박스 (확대 보기)
+   ================================================================ */
+const lbEl = document.getElementById("lb"), stage = document.getElementById("lbStage"), img = document.getElementById("lbImg");
+const LB = {open: false, list: [], idx: 0, ver: 0, s: 1, tx: 0, ty: 0, fitW: 0, fitH: 0, curKey: null};
+
+function lbBuildList(){
+  const g = byTeam(S.data[S.caseNo]);
+  return TEAMS.filter(t => g[t] && g[t].length).map(t => ({team: t, versions: g[t]}));
+}
+function openLb(team){
+  LB.list = lbBuildList();
+  const i = LB.list.findIndex(x => x.team === team);
+  if(i < 0) return;
+  LB.open = true; LB.idx = i; LB.ver = LB.list[i].versions.length - 1;
+  lbEl.classList.add("on");
+  showLb();
+}
+function closeLb(){ LB.open = false; lbEl.classList.remove("on"); img.removeAttribute("src"); LB.curKey = null; }
+function cur(){ const e = LB.list[LB.idx]; return e ? e.versions[LB.ver] : null; }
+
+function showLb(){
+  const e = LB.list[LB.idx], it = cur();
+  if(!e || !it) return closeLb();
+  document.getElementById("lbLabel").textContent = caseName(S.caseNo) + " · " + teamLabel(e.team);
+  document.getElementById("lbPos").textContent = (LB.idx + 1) + " / " + LB.list.length;
+  const vers = document.getElementById("lbVers");
+  vers.innerHTML = e.versions.length > 1
+    ? e.versions.map((v, i) => '<button class="ver ' + (i === LB.ver ? "on" : "") + '" data-ver="' + i + '">' + hhmm(v.ts) + (i === e.versions.length - 1 ? " 최신" : "") + '</button>').join("")
+    : "";
+  lbEl.querySelector(".prev").disabled = LB.idx <= 0;
+  lbEl.querySelector(".next").disabled = LB.idx >= LB.list.length - 1;
+  if(LB.curKey !== it.key){
+    LB.curKey = it.key;
+    img.style.visibility = "hidden";
+    img.onload = () => { fit(); img.style.visibility = "visible"; };
+    img.src = it.url;
+  }
+}
+function refreshLb(){
+  const curTeam = (LB.list[LB.idx] || {}).team, curKey = LB.curKey;
+  const wasLatest = LB.list[LB.idx] && LB.ver === LB.list[LB.idx].versions.length - 1;
+  LB.list = lbBuildList();
+  let i = LB.list.findIndex(x => x.team === curTeam);
+  if(i < 0) return closeLb();
+  LB.idx = i;
+  const vi = LB.list[i].versions.findIndex(v => v.key === curKey);
+  LB.ver = vi >= 0 ? vi : LB.list[i].versions.length - 1;
+  void wasLatest;
+  showLb();
+}
+
+function rotOf(){ const it = cur(); return it ? (S.rot[it.key] || 0) : 0; }
+function fit(){
+  const w = img.naturalWidth, h = img.naturalHeight;
+  if(!w || !h) return;
+  const r = stage.getBoundingClientRect();
+  const rot = rotOf(), side = rot % 180 !== 0;
+  const rw = side ? h : w, rh = side ? w : h;
+  const k = Math.min((r.width - 24) / rw, (r.height - 24) / rh);
+  LB.fitW = w * k; LB.fitH = h * k;
+  img.style.width = LB.fitW + "px"; img.style.height = LB.fitH + "px";
+  img.style.marginLeft = (-LB.fitW / 2) + "px"; img.style.marginTop = (-LB.fitH / 2) + "px";
+  LB.s = 1; LB.tx = 0; LB.ty = 0; apply();
+}
+function apply(){
+  img.style.transform = "translate(" + LB.tx + "px," + LB.ty + "px) scale(" + LB.s + ") rotate(" + rotOf() + "deg)";
+}
+function zoomAt(cx, cy, f){
+  const ns = Math.min(8, Math.max(1, LB.s * f));
+  const k = ns / LB.s;
+  LB.tx = cx - (cx - LB.tx) * k; LB.ty = cy - (cy - LB.ty) * k; LB.s = ns;
+  if(ns === 1){ LB.tx = 0; LB.ty = 0; }
+  apply();
+}
+function centerPt(clientX, clientY){
+  const r = stage.getBoundingClientRect();
+  return [clientX - r.left - r.width / 2, clientY - r.top - r.height / 2];
+}
+function nav(d){
+  const n = LB.idx + d;
+  if(n < 0 || n >= LB.list.length) return;
+  LB.idx = n; LB.ver = LB.list[n].versions.length - 1; showLb();
+}
+function rotate(){
+  const it = cur(); if(!it) return;
+  S.rot[it.key] = ((S.rot[it.key] || 0) + 90) % 360;
+  fit();
+}
+
+stage.addEventListener("wheel", e => {
+  e.preventDefault();
+  const [cx, cy] = centerPt(e.clientX, e.clientY);
+  zoomAt(cx, cy, Math.exp(-e.deltaY * 0.0015));
+}, {passive: false});
+stage.addEventListener("dblclick", e => {
+  const [cx, cy] = centerPt(e.clientX, e.clientY);
+  if(LB.s > 1.05){ LB.s = 1; LB.tx = 0; LB.ty = 0; apply(); } else zoomAt(cx, cy, 2.5);
+});
+
+const ptrs = new Map();
+let pinch = null, swipe = null, lastTap = 0;
+stage.addEventListener("pointerdown", e => {
+  stage.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  stage.classList.add("drag");
+  if(ptrs.size === 1){
+    swipe = {x: e.clientX, y: e.clientY, s: LB.s};
+    if(e.pointerType === "touch"){
+      const now = Date.now();
+      if(now - lastTap < 300){
+        const [cx, cy] = centerPt(e.clientX, e.clientY);
+        if(LB.s > 1.05){ LB.s = 1; LB.tx = 0; LB.ty = 0; apply(); } else zoomAt(cx, cy, 2.5);
+        swipe = null;
+      }
+      lastTap = now;
+    }
+  }
+  if(ptrs.size === 2){
+    const [a, b] = [...ptrs.values()];
+    pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2};
+    swipe = null;
+  }
+});
+stage.addEventListener("pointermove", e => {
+  const p = ptrs.get(e.pointerId);
+  if(!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  if(ptrs.size === 2 && pinch){
+    const [a, b] = [...ptrs.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    LB.tx += mx - pinch.mx; LB.ty += my - pinch.my;
+    const [cx, cy] = centerPt(mx, my);
+    zoomAt(cx, cy, d / pinch.d);
+    pinch = {d, mx, my};
+  } else if(ptrs.size === 1 && LB.s > 1){
+    LB.tx += dx; LB.ty += dy; apply();
+  }
+});
+function endPtr(e){
+  if(!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  if(ptrs.size < 2) pinch = null;
+  if(ptrs.size === 0){
+    stage.classList.remove("drag");
+    if(swipe && swipe.s === 1 && LB.s === 1){
+      const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+      if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) nav(dx < 0 ? 1 : -1);
+    }
+    swipe = null;
+  }
+}
+stage.addEventListener("pointerup", endPtr);
+stage.addEventListener("pointercancel", endPtr);
+window.addEventListener("resize", () => { if(LB.open) fit(); });
+
+/* ---------- 다운로드 ---------- */
+// 파일 이름: "1조 - 핵심가치 1 토크시트.jpg" (조 이름이 있으면 "1조(이름) - …")
+const safeName = s => String(s).replace(/[\\/:*?"<>|]/g, "_").trim();
+function fileBase(caseNo, team){
+  const n = EVENT.teamNames && EVENT.teamNames[team - 1];
+  return team + "조" + (n ? "(" + n + ")" : "") + " - " + caseName(caseNo) + " 토크시트";
+}
+// 같은 조·토크시트에 여러 장이면 올린 순서대로 (1), (2)…
+function namedItems(data){
+  const out = [];
+  Object.keys(data).map(Number).sort((a, b) => a - b).forEach(c => {
+    const g = byTeam(data[c]);
+    Object.keys(g).map(Number).sort((a, b) => a - b).forEach(t => {
+      const v = g[t];
+      v.forEach((it, i) => out.push({it, name: safeName(fileBase(c, t) + (v.length > 1 ? " (" + (i + 1) + ")" : "")) + ".jpg"}));
+    });
+  });
+  return out;
+}
+async function fetchBlob(url){
+  const r = await fetch(url);
+  if(!r.ok) throw new Error("사진을 받지 못했어요 (" + r.status + ")");
+  return r.blob();
+}
+function saveBlob(blob, name){
+  const u = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = u; a.download = name; a.style.display = "none";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 10000);
+}
+function loadJSZip(){
+  if(window.JSZip) return Promise.resolve(window.JSZip);
+  return new Promise((res, rej) => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+    sc.onload = () => window.JSZip ? res(window.JSZip) : rej(new Error("압축 도구를 불러오지 못했어요."));
+    sc.onerror = () => rej(new Error("압축 도구를 불러오지 못했어요. 인터넷 연결을 확인해주세요."));
+    document.head.appendChild(sc);
+  });
+}
+async function downloadZip(onProgress){
+  const JSZip = await loadJSZip();
+  const entries = namedItems(await listSession(sessionId)).map(e => ({url: e.it.url, name: e.name}));
+  if(!entries.length) throw new Error("아직 올라온 사진이 없어요.");
+  const zip = new JSZip(), queue = entries.slice();
+  let done = 0;
+  onProgress("사진 받는 중… 0/" + entries.length);
+  const worker = async () => {
+    while(queue.length){
+      const e = queue.shift();
+      zip.file(e.name, await fetchBlob(e.url));
+      done++; onProgress("사진 받는 중… " + done + "/" + entries.length);
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  onProgress("압축 파일 만드는 중…");
+  const blob = await zip.generateAsync({type: "blob", compression: "STORE"});
+  saveBlob(blob, safeName(EVENT_NAME + " 토크시트") + ".zip");
+  return entries.length;
+}
+
+const dlEl = document.getElementById("dl"), dlMsg = document.getElementById("dlMsg");
+let dlBusy = false;
+function openDownload(){
+  const n = Object.values(S.data || {}).reduce((a, arr) => a + (arr ? arr.length : 0), 0);
+  document.getElementById("dlOneSub").textContent = EVENT.dateLabel + " · " + n + "장";
+  dlMsg.textContent = "";
+  dlEl.querySelectorAll(".dl-opt").forEach(b => { b.disabled = false; });
+  dlEl.classList.add("on");
+}
+function closeDownload(){ if(!dlBusy) dlEl.classList.remove("on"); }
+async function runDownload(){
+  if(dlBusy) return;
+  dlBusy = true;
+  dlEl.querySelectorAll(".dl-opt,[data-dl='close']").forEach(b => { b.disabled = true; });
+  try {
+    const n = await downloadZip(t => { dlMsg.textContent = t; });
+    dlMsg.textContent = n + "장을 받았어요. 다운로드 폴더를 확인해주세요.";
+  } catch(err){
+    dlMsg.textContent = "다운로드 실패: " + friendlyError(err);
+  }
+  dlBusy = false;
+  dlEl.querySelectorAll(".dl-opt,[data-dl='close']").forEach(b => { b.disabled = false; });
+}
+dlEl.addEventListener("click", e => {
+  const b = e.target.closest("[data-dl]");
+  if(b && b.dataset.dl === "close") closeDownload();
+  else if(b && b.dataset.dl === "one") runDownload();
+  else if(e.target === dlEl) closeDownload();
+});
+
+async function downloadCurrent(btn){
+  const e = LB.list[LB.idx], it = cur();
+  if(!e || !it || btn.disabled) return;
+  const v = e.versions, i = v.indexOf(it);
+  const name = safeName(fileBase(S.caseNo, e.team) + (v.length > 1 ? " (" + (i + 1) + ")" : "")) + ".jpg";
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = "저장 중…";
+  try { saveBlob(await fetchBlob(it.url), name); btn.textContent = "저장됨"; }
+  catch(err){ btn.textContent = "저장 실패"; }
+  setTimeout(() => { btn.disabled = false; btn.textContent = label; }, 1500);
+}
+
+/* ---------- 삭제 ---------- */
+const pmEl = document.getElementById("pm"), pmErr = document.getElementById("pmErr"), pmOk = pmEl.querySelector(".pm-ok");
+let pmTarget = null;
+
+function openDelete(){
+  const e = LB.list[LB.idx], it = cur();
+  if(!e || !it) return;
+  pmTarget = {item: it, team: e.team, caseNo: S.caseNo};
+  document.getElementById("pmDesc").textContent = caseName(S.caseNo) + " · " + teamLabel(e.team) + " · " + hhmm(it.ts) + " 사진을 삭제할까요?";
+  pmErr.textContent = "";
+  pmOk.disabled = false; pmOk.textContent = "삭제";
+  pmEl.classList.add("on");
+}
+function closeDelete(){ pmEl.classList.remove("on"); pmTarget = null; }
+
+async function confirmDelete(){
+  if(!pmTarget || pmOk.disabled) return;
+  pmOk.disabled = true; pmOk.textContent = "삭제 중…"; pmErr.textContent = "";
+  try {
+    if(!(await deletePhoto(pmTarget.item.path))) throw new Error("사진을 찾지 못했어요. 새로고침 후 다시 시도해주세요.");
+    const c = pmTarget.caseNo, path = pmTarget.item.path;
+    S.data[c] = (S.data[c] || []).filter(x => x.path !== path);
+    closeDelete();
+    updateWall(); updateTabs();
+    if(LB.open) refreshLb();
+  } catch(err){
+    pmErr.textContent = "삭제 실패: " + friendlyError(err);
+    pmOk.disabled = false; pmOk.textContent = "삭제";
+  }
+}
+pmEl.addEventListener("click", e => {
+  const b = e.target.closest("[data-pm]");
+  if(b && b.dataset.pm === "cancel") closeDelete();
+  else if(b && b.dataset.pm === "ok") confirmDelete();
+  else if(e.target === pmEl) closeDelete();
+});
+
+lbEl.addEventListener("click", e => {
+  const b = e.target.closest("[data-lb],[data-ver]");
+  if(!b) return;
+  if(b.dataset.ver !== undefined){ LB.ver = +b.dataset.ver; showLb(); return; }
+  const a = b.dataset.lb;
+  if(a === "dl") downloadCurrent(b);
+  else if(a === "del") openDelete();
+  else if(a === "close") closeLb();
+  else if(a === "prev") nav(-1);
+  else if(a === "next") nav(1);
+  else if(a === "rot") rotate();
+  else if(a === "fit"){ LB.s = 1; LB.tx = 0; LB.ty = 0; apply(); }
+});
+
+/* ================================================================
+   이벤트 & 라우팅
+   ================================================================ */
+function render(){
+  if(view === "screen"){ renderScreen(); poll(); }
+  else { renderUpload(); loadMine(); }
+}
+
+app.addEventListener("click", e => {
+  const t = e.target.closest("[data-team],[data-case],.submit,[data-tab],[data-act],[data-card]");
+  if(!t) return;
+  if(t.dataset.team){
+    U.team = +t.dataset.team; U.mine = {}; U.msg = null;
+    store.set("inseon-team", U.team);
+    renderUpload(); loadMine(); return;
+  }
+  if(t.dataset.case){ U.caseNo = +t.dataset.case; U.msg = null; renderUpload(); return; }
+  if(t.classList.contains("submit")){ onSubmit(); return; }
+  if(t.dataset.tab){ setCase(+t.dataset.tab); return; }
+  if(t.dataset.card){ if(!t.classList.contains("empty")) openLb(+t.dataset.card); return; }
+  if(t.dataset.act === "layout"){
+    S.layout = S.layout === "grid" ? "row" : "grid"; store.set("inseon-layout", S.layout);
+    t.textContent = S.layout === "grid" ? "한 줄 배치" : "바둑판 배치";
+    buildWall(); return;
+  }
+  if(t.dataset.act === "qr"){ openQr(); return; }
+  if(t.dataset.act === "dl"){ openDownload(); return; }
+  if(t.dataset.act === "qrside"){
+    S.qrSide = !S.qrSide; store.set("inseon-qrside", S.qrSide ? "on" : "off");
+    document.body.classList.toggle("noqr", !S.qrSide);
+    t.textContent = S.qrSide ? "QR 패널 끄기" : "QR 패널 켜기";
+    return;
+  }
+  if(t.dataset.act === "fs"){
+    if(document.fullscreenElement) document.exitFullscreen && document.exitFullscreen();
+    else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+  }
+});
+app.addEventListener("change", e => {
+  if(e.target.matches('input[type="file"]')) onFile(e.target.files && e.target.files[0]);
+});
+document.getElementById("qr").addEventListener("click", e => {
+  if(e.target.closest('[data-act="qr-close"]') || e.target.id === "qr") closeQr();
+});
+
+document.addEventListener("keydown", e => {
+  if(view !== "screen" || !document.getElementById("wall")) return;
+  if(dlEl.classList.contains("on")){ if(e.key === "Escape") closeDownload(); return; }
+  if(pmEl.classList.contains("on")){
+    if(e.key === "Escape") closeDelete();
+    else if(e.key === "Enter"){ e.preventDefault(); confirmDelete(); }
+    return;
+  }
+  if(document.getElementById("qr").classList.contains("on")){ if(e.key === "Escape") closeQr(); return; }
+  if(LB.open){
+    if(e.key === "Escape") closeLb();
+    else if(e.key === "ArrowLeft") nav(-1);
+    else if(e.key === "ArrowRight") nav(1);
+    else if(e.key === "r" || e.key === "R") rotate();
+    else if(e.key === "+" || e.key === "=") zoomAt(0, 0, 1.25);
+    else if(e.key === "-") zoomAt(0, 0, 0.8);
+    else if(e.key === "0"){ LB.s = 1; LB.tx = 0; LB.ty = 0; apply(); }
+    else if(e.key === "Delete" || e.key === "Backspace"){ e.preventDefault(); openDelete(); }
+    else if(e.key === "ArrowUp" || e.key === "ArrowDown"){
+      const e2 = LB.list[LB.idx]; if(!e2) return;
+      const n = LB.ver + (e.key === "ArrowUp" ? -1 : 1);
+      if(n >= 0 && n < e2.versions.length){ LB.ver = n; showLb(); }
+      e.preventDefault();
+    }
+    return;
+  }
+  if(/^[1-9]$/.test(e.key) && CASES[+e.key - 1]) setCase(+e.key);
+  else if(e.key === "q" || e.key === "Q") openQr();
+  else if(e.key === "f" || e.key === "F") app.querySelector('[data-act="fs"]').click();
+});
+
+render();
+})();
+</script>
+</body>
+</html>
