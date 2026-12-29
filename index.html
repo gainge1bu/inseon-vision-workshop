@@ -22,7 +22,7 @@ const CONFIG = {
     date: "2026-12-30", dateLabel: "2026년 12월 30일", teams: 6
     // 조 이름을 쓰려면: , teamNames: ["이름1", "이름2", "이름3", "이름4", "이름5", "이름6"]
   },
-  SHEETS: ["핵심가치 1", "비전", "사명"],
+  SHEETS: ["핵심가치", "비전", "사명"],
   POLL_MS: 4000
 };
 </script>
@@ -93,6 +93,7 @@ body.screen #app{display:flex;flex-direction:column;height:100dvh}
 .tools{display:flex;gap:8px;min-width:200px;justify-content:flex-end}
 .tool{height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--t2);background:transparent;color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
 .tool:hover{border-color:var(--sky)}
+a.tool{display:inline-flex;align-items:center;text-decoration:none}
 .s-main{flex:1;min-height:0;display:flex;gap:14px;padding:0 20px 20px}
 .wall{flex:1;min-height:0;min-width:0;display:grid;gap:14px}
 .qr-side{width:240px;flex:none;background:#fff;border-radius:14px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--navy);cursor:zoom-in;text-align:center}
@@ -165,6 +166,7 @@ body.screen.noqr .qr-side{display:none}
   .tabs{order:3;width:100%;margin:0}
   .tab{flex:1;justify-content:center;padding:8px 6px;font-size:15px}
   .tools,.s-title{min-width:0}
+  .tools{flex-wrap:wrap;justify-content:flex-start}
   .tool{padding:0 10px;font-size:13px}
 }
 </style>
@@ -193,7 +195,7 @@ body.screen.noqr .qr-side{display:none}
 <div class="pm" id="dl">
   <div class="pm-card">
     <h3>사진 다운로드</h3>
-    <p>파일 이름 예: 1조 - 핵심가치 1 토크시트.jpg</p>
+    <p>파일 이름 예: 1조 - 핵심가치 토크시트.jpg</p>
     <button class="dl-opt" data-dl="one">전체 사진 받기 (ZIP)<small id="dlOneSub"></small></button>
     <div class="pm-err" id="dlMsg"></div>
     <div class="pm-btns"><button class="tool pm-cancel" data-dl="close">닫기</button></div>
@@ -467,6 +469,7 @@ function renderScreen(){
         '<button class="tab ' + (S.caseNo === c.no ? "on" : "") + '" data-tab="' + c.no + '">' + esc(c.name) + '<span class="cnt" id="cnt' + c.no + '">0/' + TEAMS.length + '</span></button>').join("") +
       '</nav>' +
       '<div class="tools">' +
+        '<a class="tool" href="./">← 업로드 화면</a>' +
         '<button class="tool" data-act="layout" title="배치 바꾸기">' + (S.layout === "grid" ? "한 줄 배치" : "바둑판 배치") + '</button>' +
         '<button class="tool" data-act="qrside">' + (S.qrSide ? "QR 패널 끄기" : "QR 패널 켜기") + '</button>' +
         '<button class="tool" data-act="qr">QR 크게</button>' +
@@ -756,7 +759,7 @@ stage.addEventListener("pointercancel", endPtr);
 window.addEventListener("resize", () => { if(LB.open) fit(); });
 
 /* ---------- 다운로드 ---------- */
-// 파일 이름: "1조 - 핵심가치 1 토크시트.jpg" (조 이름이 있으면 "1조(이름) - …")
+// 파일 이름: "1조 - 핵심가치 토크시트.jpg" (조 이름이 있으면 "1조(이름) - …")
 const safeName = s => String(s).replace(/[\\/:*?"<>|]/g, "_").trim();
 function fileBase(caseNo, team){
   const n = EVENT.teamNames && EVENT.teamNames[team - 1];
