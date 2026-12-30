@@ -57,8 +57,6 @@ body.upload{background:var(--g5);min-height:100dvh}
 .step h2 .n{font-family:var(--title);color:var(--blue);font-size:17px}
 .chips{display:grid;gap:8px}
 .chip{min-height:58px;border-radius:12px;border:1.5px solid var(--g4);background:#fff;color:var(--navy);font-weight:700;font-size:17px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.chip .no{font-size:13px;font-weight:600;color:var(--t2)}
-.chip.on .no{color:#fff}
 .chip .nm{font-size:16px;line-height:1.2;word-break:keep-all}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .chip .done{font-size:12px;font-weight:600;color:var(--blue)}
@@ -242,9 +240,9 @@ const EVENT_NAME = EVENT.org + " " + EVENT.name;
 // 한국 시간 기준 날짜. 행사 날짜가 지나면 업로드만 닫히고, 결과 보기·다운로드는 계속 됨
 const todayKey = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const isClosed = () => todayKey() > EVENT.date;
-// 조 이름: teamNames가 있으면 "N조 이름", 없으면 "N조"
+// 조 이름: teamNames가 있으면 그 이름만, 없으면 "N조"
 const teamName = t => (EVENT.teamNames && EVENT.teamNames[t - 1]) || "";
-const teamLabel = t => t + "조" + (teamName(t) ? " " + teamName(t) : "");
+const teamLabel = t => teamName(t) || t + "조";
 
 // 참가자: 기본 주소(QR) / 진행자: 주소 뒤에 ?view=screen
 const view = params.get("view") === "screen" ? "screen" : "upload";
@@ -394,7 +392,7 @@ function renderUpload(){
       (isClosed() ? '<div class="step">워크샵이 끝나 업로드가 마감되었어요.</div>' : "") +
       '<section class="step"><h2><span class="n">1</span>우리 조</h2>' +
         '<div class="chips" style="grid-template-columns:repeat(' + Math.min(TEAMS.length, 3) + ',1fr)">' +
-        TEAMS.map(t => '<button class="chip ' + (U.team === t ? "on" : "") + '" data-team="' + t + '">' + (teamName(t) ? '<span class="no">' + t + '조</span><span class="nm">' + esc(teamName(t)) + '</span>' : t + "조") + '</button>').join("") +
+        TEAMS.map(t => '<button class="chip ' + (U.team === t ? "on" : "") + '" data-team="' + t + '">' + '<span class="nm">' + esc(teamLabel(t)) + '</span>' + '</button>').join("") +
       '</div></section>' +
       '<section class="step ' + (U.team ? "" : "dim") + '"><h2><span class="n">2</span>토크시트 선택</h2>' +
         '<div class="chips" style="grid-template-columns:repeat(' + Math.min(CASES.length, 3) + ',1fr)">' +
@@ -764,7 +762,7 @@ stage.addEventListener("pointercancel", endPtr);
 window.addEventListener("resize", () => { if(LB.open) fit(); });
 
 /* ---------- 다운로드 ---------- */
-// 파일 이름: "1조 - 핵심가치 토크시트.jpg" (조 이름이 있으면 "1조 이름 - …")
+// 파일 이름: "1조 - 핵심가치 토크시트.jpg" (조 이름이 있으면 "이름 - …")
 const safeName = s => String(s).replace(/[\\/:*?"<>|]/g, "_").trim();
 function fileBase(caseNo, team){
   return teamLabel(team) + " - " + caseName(caseNo) + " 토크시트";
