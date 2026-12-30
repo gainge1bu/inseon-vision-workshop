@@ -243,6 +243,9 @@ const isClosed = () => todayKey() > EVENT.date;
 // 조 이름: teamNames가 있으면 그 이름만, 없으면 "N조"
 const teamName = t => (EVENT.teamNames && EVENT.teamNames[t - 1]) || "";
 const teamLabel = t => teamName(t) || t + "조";
+// 5개 조는 위 2칸, 아래 3칸으로 배치 (6칸 격자에서 위는 3칸씩, 아래는 2칸씩 차지)
+const twoThree = TEAMS.length === 5;
+const spanOf = t => twoThree ? "grid-column:span " + (t <= 2 ? 3 : 2) : "";
 
 // 참가자: 기본 주소(QR) / 진행자: 주소 뒤에 ?view=screen
 const view = params.get("view") === "screen" ? "screen" : "upload";
@@ -391,8 +394,8 @@ function renderUpload(){
     '<main class="u-body">' +
       (isClosed() ? '<div class="step">워크샵이 끝나 업로드가 마감되었어요.</div>' : "") +
       '<section class="step"><h2><span class="n">1</span>우리 조</h2>' +
-        '<div class="chips" style="grid-template-columns:repeat(' + Math.min(TEAMS.length, 3) + ',1fr)">' +
-        TEAMS.map(t => '<button class="chip ' + (U.team === t ? "on" : "") + '" data-team="' + t + '">' + '<span class="nm">' + esc(teamLabel(t)) + '</span>' + '</button>').join("") +
+        '<div class="chips" style="grid-template-columns:repeat(' + (twoThree ? 6 : Math.min(TEAMS.length, 3)) + ',minmax(0,1fr))">' +
+        TEAMS.map(t => '<button class="chip ' + (U.team === t ? "on" : "") + '" data-team="' + t + '" style="' + spanOf(t) + '">' + '<span class="nm">' + esc(teamLabel(t)) + '</span>' + '</button>').join("") +
       '</div></section>' +
       '<section class="step ' + (U.team ? "" : "dim") + '"><h2><span class="n">2</span>토크시트 선택</h2>' +
         '<div class="chips" style="grid-template-columns:repeat(' + Math.min(CASES.length, 3) + ',1fr)">' +
@@ -501,12 +504,12 @@ function buildWall(){
     wall.style.gridTemplateColumns = "repeat(" + n + ",minmax(0,1fr))";
     wall.style.gridTemplateRows = "minmax(0,1fr)";
   } else {
-    const cols = n <= 3 ? n : Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols);
+    const cols = twoThree ? 6 : n <= 3 ? n : Math.ceil(Math.sqrt(n)), rows = twoThree ? 2 : Math.ceil(n / cols);
     wall.style.gridTemplateColumns = "repeat(" + cols + ",minmax(0,1fr))";
     wall.style.gridTemplateRows = "repeat(" + rows + ",minmax(0,1fr))";
   }
   wall.innerHTML = TEAMS.map(t =>
-    '<div class="card empty" data-card="' + t + '"><div class="cap"><b>' + esc(teamLabel(t)) + '</b><span class="meta"></span></div>' +
+    '<div class="card empty" data-card="' + t + '" style="' + (S.layout === "row" ? "" : spanOf(t)) + '"><div class="cap"><b>' + esc(teamLabel(t)) + '</b><span class="meta"></span></div>' +
     '<div class="ph"><div class="empty-msg">업로드 대기 중</div></div></div>').join("");
   S.shown = {}; S.first = true;
   updateWall();
